@@ -332,6 +332,7 @@ const RULES = {
   'red-gate': { page: '/rules/red-gate.html', title: '红色的门和杀人鬼的钥匙 · 规则' },
   'exploding-kittens': { page: '/rules/exploding-kittens.html', title: '炸弹猫 · 规则' },
   'da-vinci-code': { page: '/rules/da-vinci-code.html', title: '达芬奇密码 · 规则' },
+  'kobayakawa': { page: '/rules/kobayakawa.html', title: '小早川 · 规则' },
   'gomoku': { page: '/rules/gomoku.html', title: '五子棋（无禁手）· 规则' },
   'gomoku-seki': { page: '/rules/gomoku-seki.html', title: '五子棋（无禁手，座子）· 规则' },
   'gomoku-forbidden': { page: '/rules/gomoku-forbidden.html', title: '五子棋（仅禁手）· 规则' },
@@ -539,6 +540,7 @@ function renderRoom() {
   if (!room) return;
   $('room-title').textContent = room.name;
   $('room-status').textContent = state.spectating ? '观战中' : statusLabel(room.status);
+  $('room-view').classList.toggle('playing', room.status === 'playing' || room.status === 'starting');
 
   const playerList = $('player-list');
   playerList.replaceChildren();
@@ -871,8 +873,16 @@ async function renderGame() {
 
   area.replaceChildren();
   if (!state.rendererModule || typeof state.rendererModule.render !== 'function') {
-    area.appendChild(el('p', 'muted', '这个游戏还没有前端模块，下面是原始视图：'));
-    area.appendChild(el('pre', 'muted', JSON.stringify(state.view, null, 2)));
+    state.rendererGameId = null;
+    state.rendererModule = null;
+    const panel = el('div', 'game-load-error');
+    panel.appendChild(el('p', '', '游戏前端模块加载失败，原始数据不便于阅读。'));
+    panel.appendChild(el('p', 'muted', '刷新页面即可重试；若持续失败，请确认已运行 npm run sync-games。'));
+    const retry = el('button', 'primary', '重新加载页面');
+    retry.type = 'button';
+    retry.addEventListener('click', () => location.reload());
+    panel.appendChild(retry);
+    area.appendChild(panel);
     return;
   }
 

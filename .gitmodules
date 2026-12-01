@@ -28,3 +28,6 @@
 [submodule "src/games/da-vinci-code"]
 	path = src/games/da-vinci-code
 	url = https://github.com/fuquan99666/Da-Vinci-Code.git
+[submodule "src/games/kobayakawa"]
+	path = src/games/kobayakawa
+	url = https://github.com/fuquan99666/Kobayakawa.git
